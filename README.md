@@ -11,7 +11,7 @@ dense and shared MLPs 5-bit, routed experts 3-bit, head 8-bit, `mul1` codebook; 
 embedding and norms, the fp32 router, the DSpark draft head and the vision tower as in the release). It stays much
 closer to the release than our MLX conversions: teacher-forced KL **0.079**, top-1 agreement **89.9%** (below).
 The price is speed: EXL3's trellis codes take arithmetic to decode on a GPU, so this recipe decodes at about 33
-tokens a second where [the mix256k recipe](https://github.com/BobClawblaw/minimax-m31-flash-mlx-m5-ultra) does 43 (drafted),
+tokens a second where [the mix256k recipe](https://github.com/cantkow/minimax-m31-flash-mlx-m5-ultra) does 43 (drafted),
 and reads prompts at about 500 tokens a second against its 1,480.
 
 | | this recipe (EXL3 3.06 bpw) | mix256k (MLX affine, ours) |
@@ -29,8 +29,8 @@ suites land within a few questions of each other (Quality, below).
 ## Run it
 
 ```sh
-git clone https://github.com/BobClawblaw/minimax-m31-flash-exl3-m5-ultra && cd minimax-m31-flash-exl3-m5-ultra
-cp local.example.toml local.toml      # point tensorfold_src at a clone of github.com/BobClawblaw/TensorFold
+git clone https://github.com/cantkow/minimax-m31-flash-exl3-m5-ultra && cd minimax-m31-flash-exl3-m5-ultra
+cp local.example.toml local.toml      # point tensorfold_src at a clone of github.com/cantkow/TensorFold
 python3 -m mac download               # the pack at the pinned revision (171 GB)
 python3 -m mac build                  # the pinned engine, libtfgrammar and the image decoders
 python3 -m mac up                     # http://127.0.0.1:8897/v1 (OpenAI-compatible)
@@ -43,7 +43,7 @@ Settings live in `recipe.toml` (defaults), `local.toml` (this Mac) and upper-cas
 
 ## The engine
 
-Branch [`minimax-m3-metal-exl3`](https://github.com/BobClawblaw/TensorFold/tree/minimax-m3-metal-exl3) of TensorFold
+Branch [`minimax-m3-metal-exl3`](https://github.com/cantkow/TensorFold/tree/minimax-m3-metal-exl3) of TensorFold
 (the recipe pins `af3573193`), on top of the MiniMax-M3 Metal family (ashhart/TensorFold#1235) and the
 CUDA backend that serves the same pack on two DGX Sparks (#1388). What the Metal path adds:
 
@@ -61,7 +61,7 @@ one bf16 rounding of it.
 
 ## Checked
 
-On the pinned engine, through [recipe-harness](https://github.com/BobClawblaw/recipe-harness) (target
+On the pinned engine, through [recipe-harness](https://recipes.c21r.com) (target
 `minimax-m31-exl3-m5`); the runs are in `evidence/`.
 
 - **Fidelity** (`evidence/kl`). 2,406 tokens of a three-turn chat (prose, code, math, German, Chinese, JSON), teacher-forced in
@@ -129,7 +129,7 @@ DSpark head, which the benchmark turns on): [result d853e54d](https://tensorfold
 **Quality**, thinking off (the harness's `dsv41-quality-off` suite, the same suite code as mix256k's run), on the
 pinned engine without drafts. The run was stopped before MATH-500 to free the Mac; MATH-500 then ran on its own on
 the same binary (`evidence/quality-off-af3573193`, `evidence/math500-af3573193`). mix256k's column is its pinned
-engine's run, from [its README](https://github.com/BobClawblaw/minimax-m31-flash-mlx-m5-ultra):
+engine's run, from [its README](https://github.com/cantkow/minimax-m31-flash-mlx-m5-ultra):
 
 | | this recipe | mix256k |
 |---|---:|---:|
